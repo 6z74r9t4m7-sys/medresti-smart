@@ -22,6 +22,7 @@
     @keyframes toast-in { from { opacity: 0; transform: translate(-50%,8px) } to { opacity: 1; transform: translate(-50%,0) } }
     .drawer-open { transform: translateX(0) !important; }
     button:disabled { cursor: not-allowed; }
+    .start-panel { background: linear-gradient(118deg,#082448 0%,#1553a0 58%,#08765e 100%); }
   </style>
 </head>
 <body class="min-h-screen text-slate-800">
@@ -79,6 +80,21 @@
 
   <main class="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
     <section id="section-learn" class="space-y-6">
+      <div class="start-panel overflow-hidden rounded-3xl p-5 text-white shadow-xl sm:p-7">
+        <div class="grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+          <div>
+            <span class="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-amber-300/15 px-3 py-1 text-xs font-extrabold text-amber-100">✨ أهلاً بك في مدرستي الذكية</span>
+            <h2 class="mt-3 text-2xl font-black leading-tight sm:text-3xl">ابدئي من هنا: تعلّمي، اجمعي النقاط، واكتشفي موهبتك</h2>
+            <p class="mt-2 max-w-3xl text-sm leading-7 text-blue-50">هذه تجربة تفاعلية توضّح كيف يتحول وقت الهاتف إلى إنجاز. أكملي درساً أو تحدياً لتحصلي على نقاط، ثم استبدليها بمكافآت أو شاركي مشروعك مع زميلاتك.</p>
+            <button type="button" onclick="startExperience()" class="mt-4 rounded-xl bg-amber-400 px-5 py-3 text-sm font-black text-[#071c36] shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300">ابدئي التجربة الآن <span aria-hidden="true">←</span></button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs sm:gap-3">
+            <div class="rounded-2xl border border-white/15 bg-white/10 p-3 sm:p-4"><span class="text-2xl">📘</span><p class="mt-1 font-extrabold">تعلّمي</p><p class="mt-1 text-blue-100">درس أو تحدٍ</p></div>
+            <div class="rounded-2xl border border-white/15 bg-white/10 p-3 sm:p-4"><span class="text-2xl">⚡</span><p class="mt-1 font-extrabold">اجمعي</p><p class="mt-1 text-blue-100">نقاط XP</p></div>
+            <div class="rounded-2xl border border-white/15 bg-white/10 p-3 sm:p-4"><span class="text-2xl">🎁</span><p class="mt-1 font-extrabold">استبدلي</p><p class="mt-1 text-blue-100">مكافآت آمنة</p></div>
+          </div>
+        </div>
+      </div>
       <div class="flex flex-col justify-between gap-4 rounded-2xl border border-blue-100 bg-gradient-to-l from-blue-50 via-white to-emerald-50 p-4 sm:flex-row sm:items-center sm:p-5">
         <div><span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-extrabold text-blue-800">القسم الأول • مقايضة الجهد بالتحفيز</span><h2 class="mt-2 text-xl font-black text-[#071c36] sm:text-2xl">تعلّم واربح: تحديات يومية + متجر المكافآت الذكي</h2><p class="mt-1 text-xs text-slate-600 sm:text-sm">أكمل درساً أو تحدياً لتحصل على <b>+100 XP</b>، ثم استبدل نقاطك بمكافآت منظّمة بإشراف المدرسة والأهل.</p></div>
         <button onclick="resetDemo()" class="shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">🔄 إعادة ضبط العرض</button>
@@ -86,21 +102,21 @@
 
       <div class="grid items-start gap-6 lg:grid-cols-12">
         <div class="space-y-6 lg:col-span-7">
-          <article class="card space-y-4 rounded-2xl p-5 sm:p-6">
+          <article id="lessonCard" class="card space-y-4 rounded-2xl border-t-4 border-t-blue-600 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-xl">📘</span><div><h3 class="font-extrabold text-[#071c36]">درس اليوم: كيف نحوّل الهاتف من مشتّت إلى أداة إبداع؟</h3><p class="text-xs text-slate-500">20 دقيقة • مهارات رقمية وتنظيم الوقت</p></div></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-700">+100 XP عند الإتمام</span></div>
             <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-700"><b class="text-blue-900">💡 خلاصة الدرس السريع:</b><p>المشكلة ليست وجود الهاتف في يد الطالب، بل استخدامه بلا هدف واضح. عندما نربط كل <b>20 دقيقة تعلّم أو حل 5 أسئلة</b> بنقاط واضحة، يتحول اللعب العشوائي إلى مكافأة مستحقة ومنضبطة بوقت محدد.</p></div>
             <div class="flex flex-wrap items-center justify-between gap-3"><span id="lessonStatus" class="text-xs font-bold text-slate-500">لم يُحتسب درس اليوم بعد</span><button id="lessonBtn" onclick="completeLesson()" class="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-extrabold text-white shadow transition hover:bg-blue-800">✅ إتمام الدرس اليومي (+100 XP)</button></div>
           </article>
 
-          <article class="card space-y-4 rounded-2xl p-5 sm:p-6">
+          <article class="card space-y-4 rounded-2xl border-t-4 border-t-amber-400 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3"><div><h3 class="font-extrabold text-[#071c36]">🧩 تحدي الـ 5 أسئلة اليومي</h3><p id="quizProgress" class="mt-1 text-xs text-slate-500"></p></div><span id="quizScore" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-700"></span></div>
             <div id="quizBox" class="space-y-3"></div>
           </article>
         </div>
 
         <aside class="space-y-6 lg:col-span-5">
-          <article class="card space-y-4 rounded-2xl p-5 sm:p-6"><div><h3 class="font-extrabold text-[#071c36]">🎁 متجر المكافآت والمقايضة الذكية</h3><p class="text-xs text-slate-500">استبدل نقاطك بمكافآت منظّمة ومشجّعة</p></div><div id="rewardsList" class="space-y-3"></div></article>
-          <article class="card rounded-2xl p-5"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-extrabold text-[#071c36]">📜 سجل النقاط والمكافآت</h3><span id="historyCount" class="text-xs font-bold text-slate-400"></span></div><ul id="historyList" class="max-h-64 space-y-2 overflow-y-auto text-xs"></ul></article>
+          <article class="card space-y-4 rounded-2xl border-t-4 border-t-emerald-500 p-5 sm:p-6"><div><h3 class="font-extrabold text-[#071c36]">🎁 متجر المكافآت والمقايضة الذكية</h3><p class="text-xs text-slate-500">استبدلي نقاطك بمكافآت منظّمة ومشجّعة</p></div><div id="rewardsList" class="space-y-3"></div></article>
+          <article class="card rounded-2xl border-t-4 border-t-violet-400 p-5"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-extrabold text-[#071c36]">📜 سجل النقاط والمكافآت</h3><span id="historyCount" class="text-xs font-bold text-slate-400"></span></div><ul id="historyList" class="max-h-64 space-y-2 overflow-y-auto text-xs"></ul></article>
         </aside>
       </div>
     </section>
@@ -202,9 +218,16 @@
     function switchTab(name) {
       ['learn', 'talent', 'challenge'].forEach(id => {
         document.getElementById(`section-${id}`).classList.toggle('hidden', id !== name);
-        document.querySelector(`[data-tab="${id}"]`).className = `tab rounded-xl px-2 py-3 text-xs font-extrabold sm:text-base ${id === name ? 'bg-[#0c2d57] text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+        const colors = { learn: 'bg-blue-800', talent: 'bg-amber-500', challenge: 'bg-emerald-700' };
+        const button = document.querySelector(`[data-tab="${id}"]`);
+        button.className = `tab rounded-xl border-2 px-2 py-3 text-xs font-extrabold transition sm:text-base ${id === name ? `${colors[id]} border-transparent text-white shadow-lg` : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'}`;
       });
       if (name === 'challenge') renderLeaderboard();
+    }
+    function startExperience() {
+      switchTab('learn');
+      document.getElementById('lessonCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('lessonBtn').focus({ preventScroll: true });
     }
     function toggleJudge(open) {
       const backdrop = document.getElementById('judgeBackdrop');
@@ -258,6 +281,7 @@
       state.quizFeedbackOk = index === item.answer;
       if (state.quizFeedbackOk) { state.quizScore++; state.quizFeedback = item.explain; }
       else state.quizFeedback = `الإجابة الصحيحة هي: «${item.options[item.answer]}».`;
+      switchTab('learn');
       renderQuiz();
     }
     function nextQuestion() {
@@ -274,7 +298,7 @@
     function renderRewards() {
       document.getElementById('rewardsList').innerHTML = REWARDS.map(reward => {
         const canAfford = state.xp >= reward.cost;
-        return `<div class="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:flex-row sm:items-center"><div class="flex items-start gap-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-white text-xl">${reward.icon}</span><div><b class="text-xs sm:text-sm">${reward.title}</b><p class="mt-0.5 text-xs leading-5 text-slate-600">${reward.desc}</p></div></div><button ${canAfford ? '' : 'disabled'} onclick="redeem('${reward.id}')" class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold ${canAfford ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-slate-200 text-slate-500'}">استبدال (${reward.cost} XP)</button></div>`;
+        return `<div class="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-gradient-to-l from-amber-50/70 to-white p-3.5 sm:flex-row sm:items-center"><div class="flex items-start gap-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-100 text-xl">${reward.icon}</span><div><b class="text-xs sm:text-sm">${reward.title}</b><p class="mt-0.5 text-xs leading-5 text-slate-600">${reward.desc}</p></div></div><button ${canAfford ? '' : 'disabled'} onclick="redeem('${reward.id}')" class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold shadow-sm transition ${canAfford ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-slate-200 text-slate-500'}">استبدال (${reward.cost} XP)</button></div>`;
       }).join('');
     }
     function redeem(id) {
@@ -333,7 +357,7 @@
     });
     function setMetric(metric) {
       state.metric = metric;
-      document.querySelectorAll('.metric').forEach(button => button.className = `metric rounded-xl border px-3 py-2 text-xs ${button.dataset.metric === metric ? 'border-[#0c2d57] bg-[#0c2d57] font-extrabold text-white' : 'bg-white font-bold text-slate-700'}`);
+      document.querySelectorAll('.metric').forEach(button => button.className = `metric rounded-xl border px-3 py-2 text-xs transition ${button.dataset.metric === metric ? 'border-emerald-700 bg-emerald-700 font-extrabold text-white shadow' : 'bg-white font-bold text-slate-700 hover:bg-emerald-50'}`);
       renderLeaderboard();
     }
     function getPeers() {
