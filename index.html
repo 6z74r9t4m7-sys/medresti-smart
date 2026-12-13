@@ -3,209 +3,363 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مدرستي الذكية</title>
+  <meta name="theme-color" content="#071c36">
+  <title>مدرستي الذكية | من الإدمان إلى الإبداع</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif'] } } } };
+  </script>
   <style>
-    body { font-family: Cairo, sans-serif; background:#f4f7fb; }
-    .card { background:white; border:1px solid #e2e8f0; box-shadow:0 8px 24px -12px #0f172a33; }
-    .hidden { display:none; }
+    * { box-sizing: border-box; }
+    body { font-family: Cairo, sans-serif; background: #f4f7fb; }
+    .glass-header { background: linear-gradient(125deg,#071c36 0%,#0f3668 58%,#0c5349 100%); }
+    .card { background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px -10px #0f172a20; }
+    .card:hover { box-shadow: 0 14px 30px -12px #0f172a2b; }
+    .toast-show { animation: toast-in .22s ease-out both; }
+    @keyframes toast-in { from { opacity: 0; transform: translate(-50%,8px) } to { opacity: 1; transform: translate(-50%,0) } }
+    .drawer-open { transform: translateX(0) !important; }
+    button:disabled { cursor: not-allowed; }
   </style>
 </head>
-<body class="text-slate-800">
-  <header class="text-white bg-gradient-to-l from-[#071c36] via-[#0f3668] to-[#0c5349]">
-    <div class="max-w-6xl mx-auto px-4 py-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <span class="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold">🏆 هكاثون مدينة الصدر</span>
-        <button onclick="showToast('الفكرة: المقايضة الذكية تحوّل الهاتف من مشتت إلى أداة إبداع.','info')" class="rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-900">بطاقة العرض للجنة التحكيم</button>
-      </div>
-      <div class="mt-5 grid gap-4 md:grid-cols-[1fr_280px] md:items-end">
-        <div>
-          <p class="text-sm text-emerald-200">من الإدمان إلى الإبداع</p>
-          <h1 class="mt-1 text-3xl font-black">منصّة <span class="text-amber-400">مدرستي الذكية</span></h1>
-          <p class="mt-2 max-w-2xl text-sm leading-7 text-slate-200">مقايضة ذكية تحوّل تصفح الهاتف العشوائي إلى تعلّم ومهارات ومكافآت مدروسة.</p>
-          <p class="mt-3 text-xs text-slate-200">الباحثة: رواء رائد ثنيان جوده • الصف الثاني متوسط • المشرفة: دعاء حيدر الموسوي</p>
+<body class="min-h-screen text-slate-800">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 z-[70] hidden w-[92%] max-w-md -translate-x-1/2 rounded-2xl border border-blue-800 bg-[#0c2d57] px-4 py-3 text-sm font-bold text-white shadow-2xl"></div>
+
+  <header class="glass-header text-white shadow-xl">
+    <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+        <div class="flex flex-wrap gap-2">
+          <span class="rounded-full border border-amber-300/30 bg-amber-400/15 px-3 py-1 text-xs font-extrabold text-amber-100">🏆 هكاثون مدينة الصدر — ابتكر حلاً لمشكلة في مدينتك</span>
+          <span class="rounded-full border border-emerald-300/25 bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-100">📱 نموذج تفاعلي مباشر</span>
         </div>
-        <div class="rounded-2xl border border-white/20 bg-white/10 p-4">
-          <div class="text-xs text-slate-200">رصيد نقاط التحفيز</div>
-          <div class="mt-1"><b id="xp" class="text-4xl text-amber-300">400</b> <b class="text-sm">XP</b></div>
-          <div id="xpHint" class="mt-2 text-xs text-emerald-200">ينقصك 100 XP للوصول إلى المكافآت الكبرى</div>
+        <button onclick="toggleJudge(true)" class="rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-[#071c36] shadow transition hover:bg-amber-100 sm:text-sm">📋 بطاقة العرض للجنة التحكيم</button>
+      </div>
+
+      <div class="grid items-center gap-5 pt-5 lg:grid-cols-12">
+        <div class="space-y-2 lg:col-span-7">
+          <div class="inline-flex rounded-lg bg-white/10 px-3 py-1 text-xs font-bold text-emerald-100">بحث «من الإدمان إلى الإبداع» • منصة «مدرستي الذكية»</div>
+          <h1 class="text-3xl font-black tracking-tight sm:text-4xl">منصّة <span class="text-amber-300">مدرستي الذكية</span></h1>
+          <p class="max-w-3xl text-sm leading-7 text-slate-200 sm:text-base">مقايضة ذكية تحوّل تعلّق الطالب بالهاتف من تصفح عشوائي يستهلك ساعات طويلة إلى تعلّم ممتع، وصناعة مهارات، وتنافس إيجابي بمكافآت حقيقية.</p>
+          <div class="flex flex-wrap gap-2 pt-1 text-xs">
+            <span class="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5">👩‍🎓 الباحثة: <b class="text-amber-200">رواء رائد ثنيان جوده</b></span>
+            <span class="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5">📚 الصف: <b>الثاني متوسط</b></span>
+            <span class="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5">🏫 المدرسة: <b>ثانوية المتفوقات الذكية</b></span>
+            <span class="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5">👩‍🏫 المشرفة: <b>ست دعاء حيدر الموسوي</b></span>
+          </div>
+        </div>
+
+        <div class="space-y-3 lg:col-span-5">
+          <div class="flex items-center justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 p-4">
+            <div>
+              <p class="text-xs font-bold text-slate-200">رصيد نقاط التحفيز الحالي</p>
+              <p class="mt-1 flex items-baseline gap-2"><b id="xpValue" class="text-4xl font-black text-amber-300">400</b><span class="text-sm font-extrabold text-amber-100">XP</span></p>
+              <p id="xpHint" class="mt-1 text-xs font-semibold text-emerald-200"></p>
+            </div>
+            <div class="flex h-14 w-14 flex-col items-center justify-center rounded-2xl border border-amber-300/40 bg-amber-300/15"><span class="text-2xl">⚡</span><span id="level" class="text-[11px] font-extrabold text-amber-100"></span></div>
+          </div>
+          <div class="space-y-3 rounded-2xl border border-white/15 bg-slate-950/30 p-4">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold"><span class="text-slate-200">مؤشر المقايضة اليومية للهاتف</span><span id="balanceBadge" class="rounded-full border border-emerald-300/30 bg-emerald-400/15 px-2.5 py-1 text-emerald-100"></span></div>
+            <div class="space-y-1"><div class="flex justify-between text-xs font-bold text-rose-100"><span>🎲 تصفح ولعب عشوائي (كان 7 س)</span><span id="randomText"></span></div><div class="h-2.5 overflow-hidden rounded-full bg-white/15"><div id="randomBar" class="h-full rounded-full bg-gradient-to-l from-rose-400 to-amber-400 transition-all"></div></div></div>
+            <div class="space-y-1"><div class="flex justify-between text-xs font-bold text-emerald-100"><span>📘 دراسة ومهارات بالهاتف (كان 1 س)</span><span id="studyText"></span></div><div class="h-2.5 overflow-hidden rounded-full bg-white/15"><div id="studyBar" class="h-full rounded-full bg-gradient-to-l from-emerald-400 to-teal-300 transition-all"></div></div></div>
+          </div>
         </div>
       </div>
     </div>
   </header>
 
-  <nav class="sticky top-0 z-20 border-b bg-white/95 shadow-sm">
-    <div class="mx-auto max-w-6xl px-4 py-2">
-      <div class="grid grid-cols-3 gap-2">
-        <button data-tab="learn" class="tab rounded-xl bg-[#0c2d57] px-2 py-3 text-xs font-bold text-white sm:text-sm">🎯 تعلّم واربح</button>
-        <button data-tab="talent" class="tab rounded-xl bg-slate-100 px-2 py-3 text-xs font-bold sm:text-sm">🎨 موهبتي</button>
-        <button data-tab="challenge" class="tab rounded-xl bg-slate-100 px-2 py-3 text-xs font-bold sm:text-sm">🏅 تحدي الأصدقاء</button>
-      </div>
-    </div>
+  <nav aria-label="أقسام المنصة" class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 py-2.5 sm:px-6"><div class="grid grid-cols-3 gap-2 sm:gap-3">
+      <button data-tab="learn" onclick="switchTab('learn')" class="tab rounded-xl bg-[#0c2d57] px-2 py-3 text-xs font-extrabold text-white shadow sm:text-base">🎯 تعلّم واربح</button>
+      <button data-tab="talent" onclick="switchTab('talent')" class="tab rounded-xl bg-slate-100 px-2 py-3 text-xs font-extrabold text-slate-700 hover:bg-slate-200 sm:text-base">🎨 موهبتي</button>
+      <button data-tab="challenge" onclick="switchTab('challenge')" class="tab rounded-xl bg-slate-100 px-2 py-3 text-xs font-extrabold text-slate-700 hover:bg-slate-200 sm:text-base">🏅 تحدي الأصدقاء</button>
+    </div></div>
   </nav>
 
-  <main class="mx-auto max-w-6xl space-y-6 px-4 py-6">
-    <section id="learn">
-      <div class="grid gap-5 lg:grid-cols-[1fr_360px]">
-        <div class="space-y-5">
-          <div class="card rounded-2xl p-5">
-            <div class="flex items-start justify-between gap-3">
-              <div><h2 class="text-xl font-black">درس اليوم</h2><p class="mt-1 text-sm text-slate-500">كيف نحوّل الهاتف إلى أداة إبداع؟</p></div>
-              <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">+100 XP</span>
-            </div>
-            <p class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-7">المشكلة ليست وجود الهاتف في يد الطالب، بل استخدامه بلا هدف واضح. اربط كل 20 دقيقة تعلماً أو مهارة بنقاط ومكافآت منضبطة.</p>
-            <button id="lessonBtn" onclick="completeLesson()" class="mt-4 rounded-xl bg-[#1958a1] px-4 py-2 text-sm font-bold text-white">✅ إتمام الدرس اليومي (+100 XP)</button>
-          </div>
+  <main class="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
+    <section id="section-learn" class="space-y-6">
+      <div class="flex flex-col justify-between gap-4 rounded-2xl border border-blue-100 bg-gradient-to-l from-blue-50 via-white to-emerald-50 p-4 sm:flex-row sm:items-center sm:p-5">
+        <div><span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-extrabold text-blue-800">القسم الأول • مقايضة الجهد بالتحفيز</span><h2 class="mt-2 text-xl font-black text-[#071c36] sm:text-2xl">تعلّم واربح: تحديات يومية + متجر المكافآت الذكي</h2><p class="mt-1 text-xs text-slate-600 sm:text-sm">أكمل درساً أو تحدياً لتحصل على <b>+100 XP</b>، ثم استبدل نقاطك بمكافآت منظّمة بإشراف المدرسة والأهل.</p></div>
+        <button onclick="resetDemo()" class="shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">🔄 إعادة ضبط العرض</button>
+      </div>
 
-          <div class="card rounded-2xl p-5">
-            <h2 class="text-lg font-black">تحدي الـ 5 أسئلة</h2>
-            <p id="quizProgress" class="mt-1 text-xs text-slate-500">السؤال 1 من 5</p>
-            <div id="quiz" class="mt-4"></div>
-          </div>
+      <div class="grid items-start gap-6 lg:grid-cols-12">
+        <div class="space-y-6 lg:col-span-7">
+          <article class="card space-y-4 rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-xl">📘</span><div><h3 class="font-extrabold text-[#071c36]">درس اليوم: كيف نحوّل الهاتف من مشتّت إلى أداة إبداع؟</h3><p class="text-xs text-slate-500">20 دقيقة • مهارات رقمية وتنظيم الوقت</p></div></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-700">+100 XP عند الإتمام</span></div>
+            <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-700"><b class="text-blue-900">💡 خلاصة الدرس السريع:</b><p>المشكلة ليست وجود الهاتف في يد الطالب، بل استخدامه بلا هدف واضح. عندما نربط كل <b>20 دقيقة تعلّم أو حل 5 أسئلة</b> بنقاط واضحة، يتحول اللعب العشوائي إلى مكافأة مستحقة ومنضبطة بوقت محدد.</p></div>
+            <div class="flex flex-wrap items-center justify-between gap-3"><span id="lessonStatus" class="text-xs font-bold text-slate-500">لم يُحتسب درس اليوم بعد</span><button id="lessonBtn" onclick="completeLesson()" class="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-extrabold text-white shadow transition hover:bg-blue-800">✅ إتمام الدرس اليومي (+100 XP)</button></div>
+          </article>
+
+          <article class="card space-y-4 rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3"><div><h3 class="font-extrabold text-[#071c36]">🧩 تحدي الـ 5 أسئلة اليومي</h3><p id="quizProgress" class="mt-1 text-xs text-slate-500"></p></div><span id="quizScore" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-700"></span></div>
+            <div id="quizBox" class="space-y-3"></div>
+          </article>
         </div>
 
-        <aside class="space-y-5">
-          <div class="card rounded-2xl p-5">
-            <h2 class="text-lg font-black">🎁 متجر المكافآت</h2>
-            <div id="rewards" class="mt-4 space-y-3"></div>
-          </div>
+        <aside class="space-y-6 lg:col-span-5">
+          <article class="card space-y-4 rounded-2xl p-5 sm:p-6"><div><h3 class="font-extrabold text-[#071c36]">🎁 متجر المكافآت والمقايضة الذكية</h3><p class="text-xs text-slate-500">استبدل نقاطك بمكافآت منظّمة ومشجّعة</p></div><div id="rewardsList" class="space-y-3"></div></article>
+          <article class="card rounded-2xl p-5"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-extrabold text-[#071c36]">📜 سجل النقاط والمكافآت</h3><span id="historyCount" class="text-xs font-bold text-slate-400"></span></div><ul id="historyList" class="max-h-64 space-y-2 overflow-y-auto text-xs"></ul></article>
         </aside>
       </div>
     </section>
 
-    <section id="talent" class="hidden">
-      <div class="card rounded-2xl p-5">
-        <h2 class="text-xl font-black">🎨 موهبتي: معرض الإنتاج الإبداعي</h2>
-        <div class="mt-5 grid gap-4 md:grid-cols-3">
-          <article class="rounded-xl border p-4"><b>المونتاج</b><p class="mt-2 text-sm text-slate-500">إنتاج مقاطع تعليمية قصيرة.</p></article>
-          <article class="rounded-xl border p-4"><b>التصميم والبرمجة</b><p class="mt-2 text-sm text-slate-500">تصميم ملخصات وألعاب تعليمية.</p></article>
-          <article class="rounded-xl border p-4"><b>المحتوى التعليمي</b><p class="mt-2 text-sm text-slate-500">شرح الدروس بلغة طلابية مبسطة.</p></article>
-        </div>
-        <div class="mt-5 rounded-xl bg-emerald-50 p-4 text-sm">
-          مشروعات مقترحة: فيديو تبسيط الكسور، بطاقات مراجعة أسبوعية، لعبة مفردات إنكليزية.
+    <section id="section-talent" class="hidden space-y-6">
+      <div class="rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 via-white to-blue-50 p-5"><span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-700">القسم الثاني • من مستهلك للفيديو إلى صانع مهارة</span><h2 class="mt-2 text-xl font-black text-[#071c36] sm:text-2xl">موهبتي: استوديو المهارات ومعرض إبداعات الطلبة</h2><p class="mt-1 text-sm text-slate-600">تعلّم مهارات عملية بالهاتف في المونتاج والتصميم والبرمجة وصناعة المحتوى التعليمي.</p></div>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <button data-track="المونتاج" onclick="selectTrack('المونتاج')" class="track-card card rounded-2xl border-2 border-blue-600 bg-blue-50/40 p-4 text-right"><span class="text-2xl">🎬</span><h3 class="mt-2 font-black">المونتاج</h3><p class="mt-1 text-xs leading-5 text-slate-600">مونتاج مقاطع تعليمية قصيرة وعناوين واضحة تخدم الشرح.</p></button>
+        <button data-track="التصميم" onclick="selectTrack('التصميم')" class="track-card card rounded-2xl border-2 border-transparent p-4 text-right"><span class="text-2xl">🖌️</span><h3 class="mt-2 font-black">التصميم</h3><p class="mt-1 text-xs leading-5 text-slate-600">ملخصات بصرية وبطاقات مراجعة وإنفوغراف تعليمي.</p></button>
+        <button data-track="البرمجة" onclick="selectTrack('البرمجة')" class="track-card card rounded-2xl border-2 border-transparent p-4 text-right"><span class="text-2xl">💻</span><h3 class="mt-2 font-black">البرمجة</h3><p class="mt-1 text-xs leading-5 text-slate-600">ألعاب تعليمية صغيرة واختبارات تفاعلية للمذاكرة.</p></button>
+        <button data-track="صناعة المحتوى التعليمي" onclick="selectTrack('صناعة المحتوى التعليمي')" class="track-card card rounded-2xl border-2 border-transparent p-4 text-right"><span class="text-2xl">🎙️</span><h3 class="mt-2 font-black">صناعة المحتوى التعليمي</h3><p class="mt-1 text-xs leading-5 text-slate-600">شرح مبسّط وملخصات صوتية ومرئية مفيدة.</p></button>
+      </div>
+      <div class="grid items-start gap-6 lg:grid-cols-12">
+        <form id="projectForm" class="card space-y-4 rounded-2xl p-5 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3"><h3 class="font-extrabold">🚀 نشر مشروع إبداعي جديد</h3><span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-700">+120 XP</span></div>
+          <label class="block text-xs font-extrabold">اسم الطالب / الفريق<input id="studentName" required value="رواء رائد ثنيان جوده" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"></label>
+          <label class="block text-xs font-extrabold">المسار المهاري<select id="projectTrack" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>المونتاج</option><option>التصميم</option><option>البرمجة</option><option>صناعة المحتوى التعليمي</option></select></label>
+          <label class="block text-xs font-extrabold">عنوان العمل الإبداعي<input id="projectTitle" required placeholder="مثال: ملخص قوانين الحركة في دقيقتين" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"></label>
+          <label class="block text-xs font-extrabold">وصف مختصر للفكرة والفائدة<textarea id="projectSummary" required rows="3" placeholder="كيف يساعد هذا العمل زملاءك؟" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea></label>
+          <button class="w-full rounded-xl bg-emerald-600 py-3 text-sm font-black text-white hover:bg-emerald-700">✨ إضافة إلى معرض المدرسة وكسب +120 XP</button>
+        </form>
+        <div class="space-y-4 lg:col-span-7">
+          <div class="card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><div><h3 class="font-extrabold">معرض مواهب ثانوية المتفوقات الذكية</h3><p class="text-xs text-slate-500">صوّت للأعمال المتميزة التي تُعرض أسبوعياً في المدرسة</p></div><div id="talentFilters" class="flex flex-wrap gap-1.5"></div></div>
+          <div id="talentGallery" class="grid gap-4 md:grid-cols-2"></div>
         </div>
       </div>
     </section>
 
-    <section id="challenge" class="hidden">
-      <div class="card overflow-hidden rounded-2xl">
-        <div class="border-b p-5"><h2 class="text-xl font-black">🏅 لوحة الشرف الأسبوعية</h2></div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-right text-sm">
-            <thead class="bg-slate-50"><tr><th class="p-4">المركز</th><th class="p-4">الطالبة</th><th class="p-4">دروس وقراءة</th><th class="p-4">النقاط</th></tr></thead>
-            <tbody id="board"></tbody>
-          </table>
-        </div>
-      </div>
+    <section id="section-challenge" class="hidden space-y-6">
+      <div class="flex flex-col justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-l from-emerald-50 via-white to-blue-50 p-5 xl:flex-row xl:items-center"><div><span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-700">القسم الثالث • تنافس صحي يبني العادات الإيجابية</span><h2 class="mt-2 text-xl font-black text-[#071c36] sm:text-2xl">تحدي الأصدقاء: لوحة الشرف الأسبوعية</h2><p class="mt-1 text-sm text-slate-600">تنافس إيجابي في القراءة والدروس والواجبات وتقليل ساعات اللعب العشوائي.</p></div><div class="flex flex-wrap gap-2"><button data-metric="total" onclick="setMetric('total')" class="metric rounded-xl bg-[#0c2d57] px-3 py-2 text-xs font-extrabold text-white">🏆 المجموع الكلي</button><button data-metric="reading" onclick="setMetric('reading')" class="metric rounded-xl border bg-white px-3 py-2 text-xs font-bold">📖 الأكثر قراءة</button><button data-metric="reduction" onclick="setMetric('reduction')" class="metric rounded-xl border bg-white px-3 py-2 text-xs font-bold">⏱️ تقليل اللعب</button></div></div>
+      <div id="podium" class="grid gap-4 md:grid-cols-3"></div>
+      <div class="card overflow-hidden rounded-2xl"><div class="flex flex-wrap items-center justify-between gap-2 border-b p-4 sm:p-5"><h3 class="font-extrabold">ترتيب الصف التجريبي لهذا الأسبوع</h3><span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">تحديث فوري مع نقاطك الحالية</span></div><div class="overflow-x-auto"><table class="w-full min-w-[760px] text-right text-xs sm:text-sm"><thead class="border-b bg-slate-50 text-slate-600"><tr><th class="p-3">المركز</th><th class="p-3">الطالب / الطالبة</th><th class="p-3">دروس وقراءة</th><th class="p-3">واجبات وتحديات</th><th class="p-3">تقليل اللعب</th><th class="p-3">الوسام</th><th class="p-3">النقاط</th></tr></thead><tbody id="leaderboard"></tbody></table></div></div>
     </section>
   </main>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 hidden -translate-x-1/2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-xl"></div>
+  <footer class="mt-10 border-t border-slate-200 bg-white"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6"><p><b class="text-blue-900">منصّة مدرستي الذكية</b> — بحث رواء رائد ثنيان جوده بإشراف ست دعاء حيدر الموسوي.</p><p>هكاثون البحوث والأفكار الابتكارية للشباب — مدينة الصدر</p></div></footer>
+
+  <div id="judgeBackdrop" onclick="toggleJudge(false)" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm"></div>
+  <aside id="judgeDrawer" aria-label="بطاقة العرض للجنة التحكيم" class="fixed left-0 top-0 z-50 flex h-full w-full max-w-xl -translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
+    <div class="glass-header flex items-center justify-between p-5 text-white"><div><span class="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-amber-200">ملخص سريع للعرض الحي</span><h2 class="mt-2 text-xl font-black">بطاقة العرض للجنة التحكيم</h2></div><button onclick="toggleJudge(false)" aria-label="إغلاق" class="rounded-xl bg-white/15 px-3 py-2">✕</button></div>
+    <div class="custom-scroll flex-1 space-y-5 overflow-y-auto p-5 text-sm sm:p-6">
+      <div class="space-y-2 rounded-2xl border border-blue-200 bg-blue-50 p-4"><b class="text-blue-950">🎯 الفكرة الجوهرية:</b><p class="text-xs leading-6 text-slate-700">بدلاً من المنع القسري للهاتف، تعتمد «مدرستي الذكية» على مقايضة ذكية: كل إنجاز تعليمي أو مهاري يمنح نقاط تحفيز (XP) تُستبدل بمزايا منظّمة، وتحوّل الطالب من مستهلك عشوائي إلى صانع مهارة ومحتوى.</p></div>
+      <div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl border border-rose-200 bg-rose-50 p-3"><b class="text-rose-700">7 س ← أقل من 3</b><p class="mt-1 text-[10px]">تقليل اللعب العشوائي</p></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><b class="text-emerald-700">+30%</b><p class="mt-1 text-[10px]">تحسّن المستوى الدراسي</p></div><div class="rounded-xl border border-amber-200 bg-amber-50 p-3"><b class="text-amber-700">175,000 د.ع</b><p class="mt-1 text-[10px]">كلفة 3 أشهر</p></div></div>
+      <div class="space-y-3"><h3 class="font-black">🗓️ خطة التنفيذ خلال 12 أسبوعاً</h3><div class="rounded-xl border bg-slate-50 p-3 text-xs leading-6"><b class="text-blue-800">المرحلة 1 — التجربة (الأسبوع 1–2):</b> اختيار عينة من 30 طالباً، واستبيان تشخيصي وتعريف الطلاب والأهل بنظام النقاط.</div><div class="rounded-xl border bg-slate-50 p-3 text-xs leading-6"><b class="text-emerald-700">المرحلة 2 — التطبيق (الأسبوع 3–10):</b> تحديات يومية، تفعيل مسارات «موهبتي»، ولوحة شرف أسبوعية مع مكافآت رمزية.</div><div class="rounded-xl border bg-slate-50 p-3 text-xs leading-6"><b class="text-amber-700">المرحلة 3 — التقييم والتوسع (الأسبوع 11–12):</b> مقارنة الدرجات وساعات الاستخدام قبل وبعد التجربة وعرض النتائج للتوسع.</div></div>
+      <div class="space-y-2 rounded-2xl border p-4"><h3 class="font-black">💰 تفاصيل التكلفة التقديرية (175,000 دينار عراقي)</h3><p class="flex justify-between text-xs"><span>طباعة استبيانات وبوسترات توعية</span><b>25,000 دينار</b></p><p class="flex justify-between text-xs"><span>جوائز تحفيزية لمدة 3 أشهر</span><b>150,000 دينار</b></p><p class="flex justify-between text-xs"><span>أدوات التأسيس المجانية</span><b class="text-emerald-700">0 دينار</b></p></div>
+      <div class="rounded-2xl bg-emerald-900 p-4 text-white"><b class="text-xs text-emerald-200">🎤 جملة الختام أمام اللجنة:</b><p class="mt-1 text-sm font-bold">«الطالب اليوم لا يحتاج هاتفاً أقل، بل يحتاج هدفاً أكبر. لا تحارب الهاتف.. استخدمه».</p></div>
+    </div>
+  </aside>
 
   <script>
-    let xp = 400;
-    let lessonDone = false;
-    let quizIndex = 0;
-    let correct = 0;
-    const questions = [
-      ['ما الفكرة الأساسية للمنصة؟', ['مقايضة ذكية بالتعلّم والنقاط', 'سحب الهاتف دائماً', 'زيادة اللعب العشوائي'], 0],
-      ['كم نقطة يعطي الدرس اليومي؟', ['100 XP', '10 XP', '1000 XP'], 0],
-      ['أي مسار من موهبتي يحوّل الهاتف للإنتاج؟', ['المونتاج والتصميم والبرمجة', 'التصفح العشوائي', 'حذف التطبيقات'], 0],
-      ['ما هدف لوحة الشرف؟', ['تنافس إيجابي مستدام', 'إحراج المتأخرين', 'اعتماد الحظ'], 0],
-      ['ما الكلفة التقديرية؟', ['175,000 دينار عراقي', 'مليون دينار شهرياً', '5 ملايين دينار'], 0]
+    const INITIAL = {
+      xp: 400, randomHours: 3, studyHours: 3, lessonDone: false, quizIndex: 0, quizScore: 0, quizAnswered: false, quizClaimed: false, filter: 'الكل', metric: 'total',
+      history: [
+        { title: 'إنجاز تحدي مراجعة العلوم اليومي', delta: '+100 XP', time: 'اليوم • 09:15 ص', positive: true },
+        { title: 'مشاركة تصميم إنفوغراف في «موهبتي»', delta: '+120 XP', time: 'أمس • 06:40 م', positive: true },
+        { title: 'استبدال مكافأة وقت لعب منضبط (30 دقيقة)', delta: '-220 XP', time: 'قبل يومين', positive: false }
+      ],
+      projects: [
+        { id: 1, student: 'رواء رائد ثنيان جوده', track: 'المونتاج', title: 'فيديو تبسيط الكسور العشرية في 90 ثانية', summary: 'مونتاج تعليمي سريع ومرتب يساعد زملاء الثاني متوسط على مراجعة القواعد قبل الاختبار.', votes: 28, voted: false },
+        { id: 2, student: 'نور الهدى كريم', track: 'التصميم', title: 'بطاقات جدول مراجعة أسبوعي متوازن', summary: 'تصميم بصري يوزع وقت الدراسة والراحة ويقلل السهر المرتبط بالهاتف.', votes: 22, voted: false },
+        { id: 3, student: 'علي حسين المحمداوي', track: 'البرمجة', title: 'لعبة أسئلة لمفردات اللغة الإنكليزية', summary: 'تطبيق مصغر يحوّل مراجعة الكلمات اليومية إلى تحد ممتع بالنقاط.', votes: 19, voted: false },
+        { id: 4, student: 'زينب عباس الطائي', track: 'صناعة المحتوى التعليمي', title: 'سلسلة «دقيقة مع كتابي»', summary: 'شرح صوتي ومرئي مختصر يقرّب الأفكار الرئيسية للطلبة.', votes: 25, voted: false }
+      ],
+      peers: [
+        { name: 'رواء رائد ثنيان جوده (أنتِ)', badge: 'مبتكرة المنصة', reading: 14, challenges: 12, reduction: 4, xp: 400, me: true },
+        { name: 'مريم حيدر العامري', badge: 'نجمة القراءة', reading: 16, challenges: 11, reduction: 3.5, xp: 520 },
+        { name: 'مصطفى علي الزيدي', badge: 'بطل الالتزام', reading: 12, challenges: 13, reduction: 4.2, xp: 490 },
+        { name: 'فاطمة حسن الكناني', badge: 'صانعة محتوى', reading: 13, challenges: 10, reduction: 3, xp: 450 },
+        { name: 'يوسف محمد الساعدي', badge: 'تحدي الأسبوع', reading: 10, challenges: 9, reduction: 2.8, xp: 370 }
+      ]
+    };
+    let state = structuredClone(INITIAL);
+    const QUESTIONS = [
+      { q: 'ما الفكرة الأساسية لمنصّة «مدرستي الذكية» بدلاً من المنع القسري للهاتف؟', options: ['مقايضة ذكية تربط التعلّم والمهارات بنقاط ومكافآت منظّمة', 'سحب الهواتف من الطلبة طوال العام', 'زيادة ساعات اللعب العشوائي'], answer: 0, explain: 'أحسنت! المقايضة الذكية تحوّل دافع الهاتف نحو التعلّم والمكافأة المنضبطة.' },
+      { q: 'كم نقطة يحصل عليها الطالب عند إتمام تحدٍ يومي أو درس مقرر؟', options: ['10 نقاط فقط', '100 نقطة (XP)', '1000 نقطة دفعة واحدة'], answer: 1, explain: 'صحيح! كل إنجاز تعليمي يومي يمنح +100 XP.' },
+      { q: 'أي مما يأتي من مسارات قسم «موهبتي»؟', options: ['المونتاج والتصميم والبرمجة وصناعة المحتوى التعليمي', 'التصفح العشوائي لساعات', 'إلغاء الأنشطة المدرسية'], answer: 0, explain: 'ممتاز! ينتقل الطالب من متفرج إلى منتج ومبدع.' },
+      { q: 'ما الهدف من قسم «تحدي الأصدقاء»؟', options: ['تنافس صحي يشجع القراءة والواجبات وتقليل اللعب العشوائي', 'إحراج الطلبة', 'الاعتماد على الحظ'], answer: 0, explain: 'رائع! التنافس الإيجابي يبني عادة مستدامة.' },
+      { q: 'كم تبلغ الكلفة التقديرية للمبادرة لمدة 3 أشهر؟', options: ['175,000 دينار عراقي', '5,000,000 دينار عراقي', 'مليون دينار شهرياً'], answer: 0, explain: 'دقيق! الكلفة التقديرية 175,000 دينار عراقي.' }
     ];
-
-    const rewards = [
-      ['🎮', 'وقت لعب منضبط 30 دقيقة', 250],
-      ['📶', 'حزمة إنترنت تعليمية', 400],
-      ['🌟', 'درجة نشاط إضافية', 500],
-      ['🎁', 'هدية وشهادة مدرسية', 600]
+    const REWARDS = [
+      { id: 'gaming', title: 'وقت لعب حر منضبط (30 دقيقة)', desc: 'بعد إنهاء الواجبات وبتنسيق منزلي بعيداً عن وقت النوم.', cost: 250, icon: '🎮' },
+      { id: 'data', title: 'رصيد أو حزمة إنترنت تعليمية', desc: 'دعم إضافي لمتابعة الدروس الرقمية والمشاريع المدرسية.', cost: 400, icon: '📶' },
+      { id: 'grade', title: 'درجة نشاط إضافية في المادة', desc: 'وفق ضوابط المدرس مقابل الالتزام بالتحديات الأسبوعية.', cost: 500, icon: '🌟' },
+      { id: 'gift', title: 'هدية رمزية وشهادة من المدرسة', desc: 'تكريم أسبوعي أو هدية قرطاسية وتقنية بسيطة.', cost: 600, icon: '🎁' }
     ];
+    const TRACKS = ['الكل', 'المونتاج', 'التصميم', 'البرمجة', 'صناعة المحتوى التعليمي'];
 
-    function updateXp() {
-      document.getElementById('xp').textContent = xp;
-      document.getElementById('xpHint').textContent = xp >= 500
-        ? 'ممتاز! رصيدك يؤهلك لاستبدال مكافآت الآن.'
-        : `ينقصك ${500-xp} XP للوصول إلى المكافآت الكبرى`;
-      renderRewards();
-      renderBoard();
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     }
-
-    function showToast(text) {
+    let toastTimer;
+    function toast(message, warning = false) {
       const el = document.getElementById('toast');
-      el.textContent = text;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3000);
+      el.textContent = message;
+      el.className = `toast-show fixed bottom-5 left-1/2 z-[70] w-[92%] max-w-md -translate-x-1/2 rounded-2xl border px-4 py-3 text-sm font-bold text-white shadow-2xl ${warning ? 'border-amber-500 bg-amber-600' : 'border-blue-800 bg-[#0c2d57]'}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
-
+    function switchTab(name) {
+      ['learn', 'talent', 'challenge'].forEach(id => {
+        document.getElementById(`section-${id}`).classList.toggle('hidden', id !== name);
+        document.querySelector(`[data-tab="${id}"]`).className = `tab rounded-xl px-2 py-3 text-xs font-extrabold sm:text-base ${id === name ? 'bg-[#0c2d57] text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+      if (name === 'challenge') renderLeaderboard();
+    }
+    function toggleJudge(open) {
+      const backdrop = document.getElementById('judgeBackdrop');
+      const drawer = document.getElementById('judgeDrawer');
+      if (open) { backdrop.classList.remove('hidden'); requestAnimationFrame(() => drawer.classList.add('drawer-open')); }
+      else { drawer.classList.remove('drawer-open'); setTimeout(() => backdrop.classList.add('hidden'), 300); }
+    }
+    function updateHeader() {
+      document.getElementById('xpValue').textContent = state.xp;
+      document.getElementById('level').textContent = `مستوى ${Math.max(1, Math.floor(state.xp / 250) + 1)}`;
+      document.getElementById('xpHint').textContent = state.xp >= 500 ? `ممتاز! رصيدك (${state.xp} XP) يؤهلك لاستبدال مكافآت الآن.` : `ينقصك ${500 - state.xp} XP للوصول إلى عتبة 500 XP للمكافآت الكبرى.`;
+      document.getElementById('randomText').textContent = `${state.randomHours.toFixed(1)} ساعات/يوم`;
+      document.getElementById('studyText').textContent = `${state.studyHours.toFixed(1)} ساعات/يوم`;
+      document.getElementById('randomBar').style.width = `${Math.max(12, Math.round(state.randomHours / 7 * 100))}%`;
+      document.getElementById('studyBar').style.width = `${Math.max(15, Math.round(state.studyHours / 5 * 100))}%`;
+      document.getElementById('balanceBadge').textContent = state.studyHours >= state.randomHours ? 'توازن إيجابي نحو التعلّم' : 'تحسّن تدريجي نحو التوازن';
+      renderRewards(); renderHistory(); renderLeaderboard();
+    }
+    function addXp(amount, title, improve = true) {
+      state.xp += amount;
+      if (improve && amount > 0) { state.randomHours = Math.max(1.5, +(state.randomHours - .3).toFixed(1)); state.studyHours = Math.min(4.5, +(state.studyHours + .3).toFixed(1)); }
+      state.history.unshift({ title, delta: `${amount > 0 ? '+' : ''}${amount} XP`, time: 'الآن', positive: amount >= 0 });
+      updateHeader();
+    }
     function completeLesson() {
-      if (lessonDone) return showToast('تم احتساب درس اليوم مسبقاً');
-      lessonDone = true;
-      xp += 100;
+      if (state.lessonDone) return toast('تم احتساب درس اليوم مسبقاً؛ أكملي تحدي الأسئلة الآن.', true);
+      state.lessonDone = true;
+      document.getElementById('lessonStatus').textContent = '✅ تم إتمام درس اليوم واحتساب +100 XP';
+      document.getElementById('lessonStatus').className = 'text-xs font-extrabold text-emerald-700';
       document.getElementById('lessonBtn').textContent = 'تم احتساب الدرس (+100 XP)';
       document.getElementById('lessonBtn').disabled = true;
-      updateXp();
-      showToast('رائع! حصلت على 100 XP');
+      addXp(100, 'إتمام الدرس التعليمي اليومي (20 دقيقة)');
+      toast('رائع! حصلت على +100 XP مقابل إتمام الدرس.');
     }
-
     function renderQuiz() {
-      const box = document.getElementById('quiz');
-      document.getElementById('quizProgress').textContent = `السؤال ${quizIndex + 1} من ${questions.length}`;
-      if (quizIndex >= questions.length) {
-        box.innerHTML = `<div class="rounded-xl bg-emerald-50 p-5 text-center"><b class="text-lg">🎉 أنهيت التحدي!</b><p class="mt-2 text-sm">نتيجتك: ${correct} من ${questions.length}</p></div>`;
-        document.getElementById('quizProgress').textContent = 'اكتمل التحدي اليومي';
+      const box = document.getElementById('quizBox');
+      document.getElementById('quizScore').textContent = `الإجابات الصحيحة: ${state.quizScore} / 5`;
+      if (state.quizIndex >= QUESTIONS.length) {
+        document.getElementById('quizProgress').textContent = 'اكتملت جميع الأسئلة الخمسة لليوم';
+        box.innerHTML = `<div class="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center"><div class="text-4xl">🏆</div><h4 class="text-lg font-black text-emerald-900">أنهيت تحدي الـ 5 أسئلة!</h4><p class="text-sm">نتيجتك: <b>${state.quizScore} من 5</b>${state.quizClaimed ? ' — تمت إضافة +100 XP إلى رصيدك.' : ''}</p><button onclick="restartQuiz()" class="rounded-xl bg-blue-900 px-4 py-2 text-xs font-extrabold text-white">🔁 إعادة تجربة التحدي أمام اللجنة</button></div>`;
         return;
       }
-      const [q, options, answer] = questions[quizIndex];
-      box.innerHTML = `<p class="mb-3 font-bold">${q}</p><div class="space-y-2">${options.map((option,i)=>`<button onclick="answerQuiz(${i})" class="w-full rounded-xl border p-3 text-right text-sm hover:border-blue-500">${option}</button>`).join('')}</div>`;
+      const item = QUESTIONS[state.quizIndex];
+      document.getElementById('quizProgress').textContent = `السؤال ${state.quizIndex + 1} من 5 • أجب عن الأسئلة لربح +100 XP`;
+      box.innerHTML = `<p class="font-extrabold leading-7 text-blue-950">${item.q}</p><div class="space-y-2">${item.options.map((option, i) => `<button ${state.quizAnswered ? 'disabled' : ''} onclick="answerQuiz(${i})" class="quiz-option w-full rounded-xl border border-slate-200 bg-white p-3.5 text-right text-sm font-bold transition hover:border-blue-400 hover:bg-blue-50 disabled:opacity-70">${escapeHtml(option)}</button>`).join('')}</div>${state.quizAnswered ? `<div class="rounded-xl border ${state.quizFeedbackOk ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-800'} p-3 text-sm font-bold">${state.quizFeedback}</div><div class="text-left"><button onclick="nextQuestion()" class="rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-extrabold text-white">${state.quizIndex === 4 ? 'إنهاء التحدي واستلام النقاط ←' : 'السؤال التالي ←'}</button></div>` : ''}`;
     }
-
-    function answerQuiz(i) {
-      const [q, options, answer] = questions[quizIndex];
-      if (i === answer) correct++;
-      showToast(i === answer ? 'إجابة صحيحة!' : `الإجابة الصحيحة: ${options[answer]}`);
-      quizIndex++;
-      if (quizIndex === questions.length) {
-        xp += 100;
-        updateXp();
+    function answerQuiz(index) {
+      if (state.quizAnswered) return;
+      const item = QUESTIONS[state.quizIndex];
+      state.quizAnswered = true;
+      state.quizFeedbackOk = index === item.answer;
+      if (state.quizFeedbackOk) { state.quizScore++; state.quizFeedback = item.explain; }
+      else state.quizFeedback = `الإجابة الصحيحة هي: «${item.options[item.answer]}».`;
+      renderQuiz();
+    }
+    function nextQuestion() {
+      state.quizIndex++;
+      state.quizAnswered = false;
+      if (state.quizIndex === QUESTIONS.length && !state.quizClaimed) {
+        state.quizClaimed = true;
+        addXp(100, 'إتمام تحدي الـ 5 أسئلة اليومي');
+        toast('مبروك! أتممت التحدي وربحت +100 XP.');
       }
-      setTimeout(renderQuiz, 500);
+      renderQuiz();
     }
-
+    function restartQuiz() { state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = false; renderQuiz(); }
     function renderRewards() {
-      document.getElementById('rewards').innerHTML = rewards.map(([icon,title,cost]) =>
-        `<div class="flex items-center justify-between gap-3 rounded-xl border p-3"><div class="text-sm"><b>${icon} ${title}</b></div><button ${xp < cost ? 'disabled' : ''} onclick="redeem('${title}',${cost})" class="shrink-0 rounded-lg ${xp >= cost ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-400'} px-3 py-2 text-xs font-bold">${cost} XP</button></div>`
-      ).join('');
+      document.getElementById('rewardsList').innerHTML = REWARDS.map(reward => {
+        const canAfford = state.xp >= reward.cost;
+        return `<div class="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:flex-row sm:items-center"><div class="flex items-start gap-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-white text-xl">${reward.icon}</span><div><b class="text-xs sm:text-sm">${reward.title}</b><p class="mt-0.5 text-xs leading-5 text-slate-600">${reward.desc}</p></div></div><button ${canAfford ? '' : 'disabled'} onclick="redeem('${reward.id}')" class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold ${canAfford ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-slate-200 text-slate-500'}">استبدال (${reward.cost} XP)</button></div>`;
+      }).join('');
     }
-
-    function redeem(title,cost) {
-      if (xp < cost) return;
-      xp -= cost;
-      updateXp();
-      showToast(`تم استبدال: ${title}`);
+    function redeem(id) {
+      const reward = REWARDS.find(item => item.id === id);
+      if (!reward) return;
+      if (state.xp < reward.cost) return toast(`تحتاج إلى ${reward.cost} XP لاستبدال «${reward.title}».`, true);
+      addXp(-reward.cost, `استبدال مكافأة: ${reward.title}`, false);
+      toast(`تم استبدال «${reward.title}» مقابل ${reward.cost} XP.`);
     }
-
-    function renderBoard() {
-      const people = [
-        ['رواء رائد ثنيان جوده (أنتِ)', xp],
-        ['مريم حيدر العامري', 520],
-        ['مصطفى علي الزيدي', 490],
-        ['فاطمة حسن الكناني', 450],
-        ['يوسف محمد الساعدي', 370]
-      ].sort((a,b)=>b[1]-a[1]);
-      document.getElementById('board').innerHTML = people.map((p,i)=>`<tr class="${i===0?'bg-blue-50':''}"><td class="p-4 font-bold">#${i+1}</td><td class="p-4">${p[0]}</td><td class="p-4">${12+i*2} وحدة</td><td class="p-4 font-bold">${p[1]} XP</td></tr>`).join('');
+    function renderHistory() {
+      document.getElementById('historyCount').textContent = `${state.history.length} عمليات`;
+      document.getElementById('historyList').innerHTML = state.history.slice(0, 8).map(item => `<li class="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-2.5"><div class="min-w-0"><p class="truncate font-bold text-slate-800">${escapeHtml(item.title)}</p><p class="text-[11px] text-slate-400">${item.time}</p></div><span class="shrink-0 rounded-lg px-2.5 py-1 font-black ${item.positive ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${item.delta}</span></li>`).join('');
     }
-
-    document.querySelectorAll('.tab').forEach(btn => btn.onclick = () => {
-      document.querySelectorAll('.tab').forEach(b => b.className = 'tab rounded-xl bg-slate-100 px-2 py-3 text-xs font-bold sm:text-sm');
-      btn.className = 'tab rounded-xl bg-[#0c2d57] px-2 py-3 text-xs font-bold text-white sm:text-sm';
-      ['learn','talent','challenge'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab));
+    function selectTrack(track) {
+      document.getElementById('projectTrack').value = track;
+      document.querySelectorAll('.track-card').forEach(card => card.className = `track-card card rounded-2xl border-2 p-4 text-right ${card.dataset.track === track ? 'border-blue-600 bg-blue-50/40' : 'border-transparent'}`);
+    }
+    function renderFilters() {
+      document.getElementById('talentFilters').innerHTML = TRACKS.map(track => `<button onclick="filterTalent('${track}')" class="rounded-xl px-3 py-1.5 text-xs ${state.filter === track ? 'bg-blue-900 font-extrabold text-white' : 'bg-slate-100 font-bold text-slate-700 hover:bg-slate-200'}">${track === 'صناعة المحتوى التعليمي' ? 'محتوى تعليمي' : track}</button>`).join('');
+    }
+    function filterTalent(track) { state.filter = track; renderTalent(); }
+    function trackClass(track) {
+      if (track === 'المونتاج') return 'bg-blue-100 text-blue-800';
+      if (track === 'التصميم') return 'bg-emerald-100 text-emerald-700';
+      if (track === 'البرمجة') return 'bg-amber-100 text-amber-700';
+      return 'bg-purple-100 text-purple-800';
+    }
+    function renderTalent() {
+      renderFilters();
+      const projects = state.filter === 'الكل' ? state.projects : state.projects.filter(project => project.track === state.filter);
+      const gallery = document.getElementById('talentGallery');
+      if (!projects.length) { gallery.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed p-8 text-center text-sm text-slate-500">لا توجد مشاريع في هذا المسار حالياً؛ كوني أول من يضيف عملاً إبداعياً!</div>'; return; }
+      gallery.innerHTML = projects.map(project => `<article class="card flex flex-col justify-between gap-4 rounded-2xl p-4 sm:p-5"><div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="rounded-full px-2.5 py-1 text-xs font-extrabold ${trackClass(project.track)}">${escapeHtml(project.track)}</span><span class="text-xs font-bold text-slate-500">👩‍🎓 ${escapeHtml(project.student)}</span></div><h4 class="font-black leading-snug text-blue-950">${escapeHtml(project.title)}</h4><p class="text-xs leading-6 text-slate-600">${escapeHtml(project.summary)}</p></div><div class="flex items-center justify-between border-t border-slate-100 pt-3"><span class="text-xs font-bold text-emerald-700">مؤهل للعرض الأسبوعي</span><button onclick="toggleVote(${project.id})" class="rounded-xl px-3 py-1.5 text-xs font-extrabold ${project.voted ? 'bg-blue-900 text-white' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}">${project.voted ? '❤️' : '🤍'} إعجاب (${project.votes})</button></div></article>`).join('');
+    }
+    function toggleVote(id) {
+      const project = state.projects.find(item => item.id === id);
+      if (!project) return;
+      project.voted = !project.voted;
+      project.votes = Math.max(0, project.votes + (project.voted ? 1 : -1));
+      if (project.voted) toast(`تم تسجيل دعمك لمشروع «${project.title}».`);
+      renderTalent();
+    }
+    document.getElementById('projectForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const student = document.getElementById('studentName').value.trim();
+      const track = document.getElementById('projectTrack').value;
+      const title = document.getElementById('projectTitle').value.trim();
+      const summary = document.getElementById('projectSummary').value.trim();
+      if (!student || !title || !summary) return;
+      state.projects.unshift({ id: Date.now(), student, track, title, summary, votes: 1, voted: true });
+      event.currentTarget.reset();
+      document.getElementById('studentName').value = 'رواء رائد ثنيان جوده';
+      addXp(120, `نشر عمل إبداعي في «موهبتي»: ${title}`);
+      renderTalent();
+      toast('تم نشر مشروعك في معرض «موهبتي» وحصلت على +120 XP!');
     });
-
-    updateXp();
+    function setMetric(metric) {
+      state.metric = metric;
+      document.querySelectorAll('.metric').forEach(button => button.className = `metric rounded-xl border px-3 py-2 text-xs ${button.dataset.metric === metric ? 'border-[#0c2d57] bg-[#0c2d57] font-extrabold text-white' : 'bg-white font-bold text-slate-700'}`);
+      renderLeaderboard();
+    }
+    function getPeers() {
+      const improved = +(7 - state.randomHours).toFixed(1);
+      return state.peers.map(peer => peer.me ? { ...peer, xp: state.xp, reduction: Math.max(peer.reduction, improved) } : { ...peer });
+    }
+    function renderLeaderboard() {
+      const people = getPeers().sort((a, b) => state.metric === 'reading' ? b.reading - a.reading || b.xp - a.xp : state.metric === 'reduction' ? b.reduction - a.reduction || b.xp - a.xp : b.xp - a.xp);
+      const medals = ['🥇 المركز الأول', '🥈 المركز الثاني', '🥉 المركز الثالث'];
+      const podiumStyles = ['border-amber-300 bg-gradient-to-b from-amber-50 to-white', 'border-slate-300 bg-gradient-to-b from-slate-50 to-white', 'border-orange-200 bg-gradient-to-b from-orange-50 to-white'];
+      document.getElementById('podium').innerHTML = people.slice(0, 3).map((person, i) => `<article class="card space-y-2 rounded-2xl border-2 p-4 ${podiumStyles[i]}"><div class="flex items-center justify-between"><span class="rounded-full border bg-white px-2.5 py-1 text-xs font-black">${medals[i]}</span><b class="text-sm text-emerald-700">${person.xp} XP</b></div><h3 class="font-black text-blue-950">${escapeHtml(person.name)}</h3><div class="flex justify-between gap-2 text-xs text-slate-600"><span>🏅 ${escapeHtml(person.badge)}</span><span>⏱️ تقليل اللعب: <b>-${person.reduction} س</b></span></div></article>`).join('');
+      document.getElementById('leaderboard').innerHTML = people.map((person, i) => `<tr class="${person.me ? 'bg-blue-50/70 font-bold' : 'hover:bg-slate-50'}"><td class="p-3 font-black text-blue-900">#${i + 1}</td><td class="p-3">${escapeHtml(person.name)}</td><td class="p-3">${person.reading} وحدة</td><td class="p-3">${person.challenges} تحدٍ</td><td class="p-3 font-extrabold text-emerald-700">-${person.reduction} ساعات</td><td class="p-3"><span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">${escapeHtml(person.badge)}</span></td><td class="p-3 font-black text-blue-800">${person.xp} XP</td></tr>`).join('');
+    }
+    function resetDemo() {
+      state = structuredClone(INITIAL);
+      document.getElementById('lessonStatus').textContent = 'لم يُحتسب درس اليوم بعد';
+      document.getElementById('lessonStatus').className = 'text-xs font-bold text-slate-500';
+      document.getElementById('lessonBtn').textContent = '✅ إتمام الدرس اليومي (+100 XP)';
+      document.getElementById('lessonBtn').disabled = false;
+      renderQuiz(); renderTalent(); updateHeader(); setMetric('total');
+      toast('تمت إعادة ضبط النموذج إلى الحالة الابتدائية.');
+    }
     renderQuiz();
+    renderTalent();
+    updateHeader();
+    setMetric('total');
   </script>
 </body>
 </html>
